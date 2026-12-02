@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Europe Trip Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a family's pocket timetable for 17 days across 4 countries
+   IDEA a European rail route card: each country its own colour, huge hanging times
+   PICTURE the route line of five cities, each stop in its country colour, today's stop lit
+   COLOUR white ground; UK royal blue, France claret, Switzerland teal, Austria violet; black for Fixed
+   TYPE Archivo wide 800 for times and titles, Archivo for text
+   LAYOUT route band, day strip, day card with coloured header, timetable; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101114);--ink:light-dark(#121316,#f1f1f3);--grey:light-dark(#5f6368,#a9adb4);--line:light-dark(#e4e5e8,#2a2c31);--soft:light-dark(#f5f6f8,#191a1e);--fix:light-dark(#121316,#f1f1f3);--fixtx:light-dark(#ffffff,#101114);--link:light-dark(#0b57d0,#8ab4f8)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 6px}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--grey);margin:0;font-size:15px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:22px 0 6px}
+.stop{border-radius:12px;padding:12px 8px;color:#fff;text-align:center;opacity:.55;transition:opacity .2s,transform .2s}
+.stop.on{opacity:1;transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.stop b{display:block;font-stretch:112%;font-weight:800;font-size:clamp(13px,2.4vw,19px);line-height:1.1}
+.stop span{display:block;font-size:13px;opacity:.9;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--grey);margin:12px 0 4px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.pfix,.prec{font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pfix{background:var(--fix);color:var(--fixtx)}
+.prec{border:1.5px solid var(--grey);color:var(--grey);font-weight:600}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 14px;scrollbar-width:thin}
+.days button{flex:none;scroll-snap-align:start;width:66px;min-height:76px;border:0;border-top:6px solid var(--cc);background:var(--soft);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer;padding:6px 4px 8px;line-height:1.1;position:relative}
+.days button small{display:block;font-size:13px;color:var(--grey)}
+.days button strong{display:block;font-stretch:112%;font-weight:800;font-size:22px}
+.days button svg{width:16px;height:16px;margin-top:3px;fill:var(--cc)}
+.days button[aria-pressed=true]{background:var(--cc);color:#fff}
+.days button[aria-pressed=true] small{color:#fff}
+.days button[aria-pressed=true] svg{fill:#fff}
+.days button.today::after{content:"Today";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);font-size:11px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 5px}
+.days button:focus-visible,.nav button:focus-visible,.btn:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.card{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.dhead{background:var(--cc);color:#fff;padding:18px 20px 16px}
+.dhead .cn{font-size:14px;font-weight:700;opacity:.9}
+.dhead h2{font-stretch:112%;font-weight:800;font-size:clamp(24px,4.4vw,34px);line-height:1.08;letter-spacing:-.02em;margin:2px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.7);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.tag svg{width:14px;height:14px;fill:#fff}
+.sleep{padding:12px 20px;background:var(--soft);font-size:15px;border-bottom:1px solid var(--line)}
+.sleep b{font-weight:700}
+.sleep p{margin:4px 0 0}
+.tt{list-style:none;margin:0;padding:0 20px}
+.tt li{display:grid;grid-template-columns:minmax(76px,max-content) minmax(0,1fr);gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line)}
+.tt li:last-child{border-bottom:0}
+.tt time{font-stretch:112%;font-weight:800;font-size:clamp(23px,4vw,30px);line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--grey)}
+.tt li.fx time{color:var(--ink)}
+.what{font-size:17px;padding-top:2px}
+.what .lab{margin-right:8px;vertical-align:2px}
+.what small{display:block;color:var(--grey);font-size:15px;margin-top:2px}
+.tk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--cc);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.btn svg{width:16px;height:16px;fill:#fff}
+.app{font-size:14px;color:var(--grey);font-weight:600}
+.note{margin:4px 20px 18px;padding:12px 14px;border-left:5px solid var(--cc);background:var(--soft);border-radius:6px;font-size:15px}
+.nav{display:flex;justify-content:space-between;gap:8px;margin:16px 0 8px}
+.nav button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+section.more{background:var(--soft);margin-top:28px;padding:28px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:24px}
+h3{font-stretch:112%;font-weight:800;font-size:20px;margin:0 0 8px}
+.pack details{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px;background:var(--bg)}
+.pack summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;cursor:pointer;list-style:none}
+.pack summary::-webkit-details-marker{display:none}
+.pack summary span{color:var(--grey);font-weight:600;font-size:14px;white-space:nowrap;padding-left:10px}
+.pack label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.pack input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:#1F3C88}
+.pack input:checked+span{color:var(--grey);text-decoration:line-through}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:700;padding-left:12px}
+.links a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:700}
+.links a span{color:var(--grey);font-weight:400;font-size:14px}
+footer{color:var(--grey);font-size:14px;padding:20px 0 32px}
+@media(max-width:600px){.route{gap:4px}.stop{padding:10px 4px;border-radius:9px}.stop span{font-size:11px}.tt{padding:0 14px}.dhead{padding:16px 14px}.sleep{padding:10px 14px}.note{margin:4px 14px 14px}.tt li{grid-template-columns:62px minmax(0,1fr);gap:2px 12px}}
+@media(prefers-reduced-motion:reduce){.stop{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Our Europe trip</h1>
+  <p class="sub">Umi, Luthfiyah and 'Afif · 14 to 30 Dec 2026 · all times local</p>
+  <div class="route" id="route"></div>
+  <div class="legend">
+    <span><i class="pfix">Fixed</i>booked, don't be late</span>
+    <span><i class="prec">Recommended</i>our plan, change it freely</span>
+    <span id="lgTravel"></span>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div class="days" id="days" role="group" aria-label="Choose a day"></div>
+  <article class="card" id="card">
+    <div class="dhead"><div class="cn" id="dcn"></div><h2 id="dtitle"></h2><div class="tags" id="dtags"></div></div>
+    <div class="sleep" id="dsleep"></div>
+    <ol class="tt" id="tt"></ol>
+    <div id="dnote"></div>
+  </article>
+  <div class="nav"><button id="prev" type="button">Previous day</button><button id="next" type="button">Next day</button></div>
+</main>
+
+<section class="wrap pack">
+  <h3 style="margin-top:28px">Recommended packing list</h3>
+  <p class="sub" style="margin-bottom:10px">Tick items as you pack. Ticks are saved on this phone only.</p>
+  <div id="pack"></div>
+  <ul id="ptips" class="sub" style="padding-left:20px;margin-top:10px"></ul>
+</section>
+
+<section class="more"><div class="wrap grid">
+  <div>
+    <h3>Tickets and guide</h3>
+    <div class="links" id="links"></div>
+  </div>
+  <div>
+    <h3>Booking numbers</h3>
+    <p style="font-size:15px;margin:0">Kept in the PDF guide and the Drive folder, not on this page.</p>
+  </div>
+  <div>
+    <h3>Emergencies</h3>
+    <table><tbody>
+      <tr><td>France, Switzerland, Austria</td><td>112</td></tr>
+      <tr><td>United Kingdom</td><td>999</td></tr>
+      <tr><td>Singapore MFA duty office</td><td>+65 6379 8800</td></tr>
+    </tbody></table>
+    <p style="font-size:15px;margin:12px 0 0">Interrail days: activate <b>22, 23, 24 and 27 Dec</b> in Rail Planner before boarding.</p>
+  </div>
+</div></section>
+<footer><div class="wrap">Updated 2 Dec 2026. Check opening hours on the day, especially 24 to 26 Dec.</div></footer>
+
+<script>
+{
+const DATA={"links": {"trip": "https://drive.google.com/drive/folders/1ocxqxVNEbp13bMu0reQbcMFX6ZhVB9wR", "tickets": "https://drive.google.com/drive/folders/1Bcvs72alq7o3pafXk4oQka4jkZF60b4_", "dl_umi": "https://drive.google.com/file/d/1MonedFyhmsah4kkLg6G_0RsjwauvkdzF/view", "dl_luth": "https://drive.google.com/file/d/1ovEwwizCnxpcmSqzZtVNcT7aVdQv9SYn/view", "dl_afif": "https://drive.google.com/file/d/1vb4GJf_24OrC3eoSpRmPjMdIFybHByN-/view", "lyria": "https://drive.google.com/file/d/1SNDgqTiWkWXK7V2dfeyUGlaOEE3of0Hs/view", "rj24": "https://drive.google.com/file/d/1ZBgjpht7zRCoHrGaQohGAdlGCiyZi1v7/view", "rj27": "https://drive.google.com/file/d/1M-BKqDMwSM49tt2DRje0vuRg3ELsIgMY/view", "rj29": "https://drive.google.com/file/d/1IexYCBlpfl8WRZ5dQP1pR_hnY-ovdlFb/view"}, "countries": {"SG": {"name": "Singapore", "color": "#3A3F47"}, "UK": {"name": "United Kingdom", "color": "#1F3C88"}, "FR": {"name": "France", "color": "#B3123E"}, "CH": {"name": "Switzerland", "color": "#0B6F78"}, "AT": {"name": "Austria", "color": "#5E3A9E"}}, "days": [{"d": 14, "w": "Mon", "cc": "UK", "title": "Singapore to London", "travel": "Flight day", "sleep": "Adagio London City East, 100 Whitechapel Road", "items": [["10:15", "Qatar QR943 leaves Changi T1", "Be at the airport by 07:15", 1, "app:Trip.com"], ["13:20", "Land in Doha. QR005 leaves 17:30", "About 4 hours to transfer", 1, ""], ["21:55", "Land Heathrow T4", "Immigration and bags take about 1 hour", 1, ""], ["23:00", "Taxi or Elizabeth line to Whitechapel", "About 1 hour. A pre-booked taxi is easiest after the long flight", 0, ""]], "wear": "Flight: comfy loose layers and socks. Keep the warm coat, scarf and gloves in hand luggage: about 5 C when we land at night."}, {"d": 15, "w": "Tue", "cc": "UK", "title": "Westminster, Harrods and Christmas lights", "sleep": "Adagio London City East", "items": [["09:30", "Westminster: Big Ben, Parliament, Westminster Abbey", "District line from Aldgate East, about 20 min", 0, ""], ["10:30", "London Eye (optional)", "Book a timed ticket online", 0, ""], ["12:00", "St James's Park and Buckingham Palace", "", 0, ""], ["13:00", "Lunch", "Halal around Edgware Road or Covent Garden", 0, ""], ["14:00", "Hyde Park and Winter Wonderland", "", 0, ""], ["15:00", "Harrods, Knightsbridge", "Open Mon to Sat 10am to 9pm. Christmas World on lower ground floor", 0, ""], ["16:30", "Christmas lights: Oxford St, Regent St, Carnaby, Piccadilly", "", 0, ""], ["19:00", "Covent Garden and dinner", "Steak and Company or Colonel Saab (halal)", 0, ""]], "wear": "Full walking day, 3 to 8 C, rain likely: thermal top, sweater, waterproof coat, comfy walking shoes, umbrella."}, {"d": 16, "w": "Wed", "cc": "UK", "title": "Warner Bros. Harry Potter Studio Tour", "sleep": "Adagio London City East", "items": [["08:15", "Leave hotel. District line to Victoria", "About 25 min, direct", 0, ""], ["09:15", "Warner Bros tour bus from Victoria", "Bulleid Way, Bus Stop 1 (not Victoria Coach Station). Check the voucher for check-in time", 1, "app:Klook"], ["16:30", "Bus back to Victoria (about)", "Exact time on the voucher. Studio food is not halal, bring snacks", 0, ""], ["17:30", "King's Cross: Platform 9 3/4 and Harry Potter shop", "Victoria line, 10 min", 0, ""], ["19:00", "Dinner in Whitechapel", "Tayyabs or Lahore Kebab House", 0, ""]], "wear": "Mostly indoors at the studio: easy layers you can take off inside, coat for the bus and the evening."}, {"d": 17, "w": "Thu", "cc": "UK", "title": "Tower of London and the river", "sleep": "Adagio London City East", "items": [["09:00", "Tower of London", "Opens 9:00. See the Crown Jewels first. Book online", 0, ""], ["11:30", "Tower Bridge", "", 0, ""], ["12:30", "Lunch", "Back to Aldgate or Whitechapel for halal", 0, ""], ["14:00", "Leadenhall Market", "Diagon Alley filming spot", 0, ""], ["15:15", "Sky Garden", "Free, must be booked. Sunset about 3:50pm", 0, ""], ["17:30", "Uber Boat, Tower Pier to Westminster", "Tap a contactless card", 0, ""], ["19:00", "Dinner and pack", "", 0, ""]], "wear": "Outdoors most of the day and a cold river boat at night: thermal top and leggings, warm coat, scarf, gloves."}, {"d": 18, "w": "Fri", "cc": "UK", "to": "FR", "title": "London to Paris", "travel": "Eurostar day", "sleep": "Novotel Paris Gare de Lyon, 2 Rue Hector Malot", "items": [["09:00", "Pack and check out", "Checkout by 11:00", 1, ""], ["09:45", "Hammersmith & City line to King's Cross St Pancras", "About 15 min", 0, ""], ["10:15", "Camden Market (optional)", "Only if everyone is ready. Leave bags at St Pancras left luggage", 0, ""], ["12:30", "At Eurostar departures", "EES kiosk (passport, photo, fingerprints), security, French passport control. Gates close 14:01", 1, ""], ["14:31", "Eurostar to Paris", "Coach 12: Umi 57, Luthfiyah 58, 'Afif 54", 1, "app:Eurostar"], ["17:59", "Arrive Paris Gare du Nord", "RER D to Gare de Lyon, 2 stops", 1, ""], ["19:45", "Eiffel Tower sparkle on the hour", "Optional night Seine cruise", 0, ""]], "note": "Bring halal food for the train. The train cafe is not halal.", "wear": "Travel day: comfy layers, passports in a front pocket. Warm coat for the Eiffel Tower at night."}, {"d": 19, "w": "Sat", "cc": "FR", "title": "Disneyland Paris", "sleep": "Novotel Paris Gare de Lyon", "items": [["07:50", "RER A to Marne-la-Vallee Chessy", "About 40 min. Buy a zone 5 ticket, a metro ticket is not enough", 0, ""], ["09:00", "Disneyland Park, open 9:00 to 22:00", "1 Day / 1 Park tickets: one park all day, no switching. Bring passports for photo ID", 1, "disney"], ["13:00", "Lunch", "No halal food in the parks: bring packed food or choose fish or vegetarian", 0, ""], ["22:30", "RER A back to Gare de Lyon", "", 0, ""]], "note": "Tickets: Trip.com, EUR 102 each. Free cancellation until 16 Dec.", "wear": "Disneyland, outside from 9am to 10pm, 2 to 6 C: warmest set, thermal top and leggings, waterproof shoes, gloves, hand warmers, power bank."}, {"d": 20, "w": "Sun", "cc": "FR", "title": "Louvre, Montmartre, Champs-Elysees", "sleep": "Novotel Paris Gare de Lyon", "items": [["08:00", "Carette, Trocadero (optional)", "Breakfast with an Eiffel Tower view", 0, ""], ["09:30", "Louvre", "Book a timed ticket. Open 9:00 to 18:00", 0, ""], ["12:30", "Palais Royal and lunch", "", 0, ""], ["14:30", "Montmartre: Sacre-Coeur, Place du Tertre", "Sunset about 4:55pm", 0, ""], ["17:30", "Champs-Elysees lights and Arc de Triomphe", "", 0, ""], ["19:00", "Dinner", "Elysees Ottoman, 70 Rue de Ponthieu (halal, no alcohol)", 0, ""]], "wear": "Lots of walking and Montmartre hills: comfy shoes, layers (the Louvre is warm inside), coat for the evening lights."}, {"d": 21, "w": "Mon", "cc": "FR", "title": "Umi's outlet day", "sleep": "Novotel Paris Gare de Lyon", "items": [["09:15", "RER A to Val d'Europe", "About 35 min", 0, ""], ["10:00", "La Vallee Village outlet", "Open 10:00 to 20:00. Ask for tax-free forms when spending over about EUR 100 in one shop", 0, ""], ["14:30", "Back to the hotel, drop bags", "", 0, ""], ["16:30", "Galeries Lafayette: tree, rooftop, Opera house", "", 0, ""], ["21:00", "Pack everything. Alarms for 06:00", "", 0, ""]], "wear": "Shopping day: light layers and easy shoes. Bring a foldable bag for shopping."}, {"d": 22, "w": "Tue", "cc": "FR", "to": "CH", "title": "Paris to Interlaken", "travel": "Train day", "pass": true, "sleep": "Essential by Dorint Interlaken, Rugenparkstrasse 8-10", "items": [["06:00", "Wake up. Activate Interrail day 22 Dec", "In Rail Planner, on every phone", 1, ""], ["06:50", "Walk 170 m to Gare de Lyon", "Buy breakfast in the station", 0, ""], ["07:20", "TGV Lyria 9203 to Basel", "Coach 15: Umi 537, Luthfiyah 536, 'Afif 532. On board 2 min before. Name labels on all bags", 1, "lyria"], ["10:26", "Arrive Basel SBB", "Buy lunch, find the next platform", 1, ""], ["11:30", "IC 61 to Interlaken West", "No reservation needed, any 2nd class seat", 1, ""], ["13:22", "Arrive Interlaken West, hotel 130 m", "Check-in from 15:00, leave bags at reception", 1, ""], ["18:30", "Dinner", "Arabic restaurant, Rugenparkstrasse 6 (same street as hotel)", 0, ""]], "wear": "Early train: comfy layers. It is -3 to 4 C in Interlaken, so keep the warm coat on top of the bag."}, {"d": 23, "w": "Wed", "cc": "CH", "title": "Blausee and the Jungfrau valley", "pass": true, "sleep": "Essential by Dorint Interlaken", "items": [["08:30", "Activate Interrail day 23 Dec", "", 1, ""], ["08:45", "Train to Spiez, then Frutigen", "", 0, ""], ["09:30", "Bus 230 to Blausee", "Bus may cost a few CHF", 0, ""], ["10:00", "Blausee nature park", "About CHF 8 each on weekdays", 0, ""], ["13:30", "Interlaken Ost to Lauterbrunnen", "Covered by the pass", 0, ""], ["14:45", "Up to Wengen", "Covered by the pass", 0, ""], ["16:15", "Back down before dark. Pack", "", 0, ""]], "note": "Bad weather? Skip Blausee and go to Grindelwald instead (covered, 35 min from Interlaken Ost).", "wear": "Snow day: thermal top and leggings, waterproof boots with grip, warm coat, gloves, beanie, sunglasses and sunscreen for the snow glare."}, {"d": 24, "w": "Thu", "cc": "CH", "to": "AT", "title": "Interlaken to Vienna", "travel": "Train day", "pass": true, "sleep": "Adina Serviced Apartments Vienna, Karl-Popper-Str. 6 (booked separately for this night)", "items": [["07:30", "Check out. Activate Interrail day 24 Dec", "Buy food for the train, the restaurant car is not halal", 1, ""], ["08:04", "IC Interlaken West to Zurich", "Check SBB app for a change in Bern", 1, ""], ["10:40", "Railjet RJX 165 to Vienna", "Coach 23, seats 25, 26, 27. Show the reservation PRINTED on A4", 1, "rj24"], ["18:32", "Arrive Wien Hbf, hotel 130 m", "Christmas Eve: shops closed. Ask hotel to keep the same room for 25 to 27 Dec", 1, ""]], "wear": "8 hours on trains: comfy layers. Warm coat ready for Vienna at night (about 0 C)."}, {"d": 25, "w": "Fri", "cc": "AT", "title": "Christmas Day in Vienna", "sleep": "Adina Serviced Apartments Vienna", "items": [["10:00", "Schonbrunn Palace and Christmas market", "Market 10:00 to 19:00", 0, ""], ["13:00", "Lunch", "", 0, ""], ["14:30", "Ringstrasse by tram: Opera, Hofburg", "", 0, ""], ["16:00", "Rathausplatz Christmas market", "Open until 26 Dec", 0, ""], ["18:00", "St Stephen's Cathedral", "", 0, ""]], "note": "Public holiday: shops closed, most sights open.", "wear": "Cold Vienna, -2 to 3 C, outdoor markets in the evening: full winter set, thermal layers, scarf, gloves, beanie."}, {"d": 26, "w": "Sat", "cc": "AT", "title": "Belvedere and Prater", "sleep": "Adina Serviced Apartments Vienna", "items": [["10:00", "Belvedere Palace: Klimt's The Kiss", "Christmas market 11:00 to 17:00", 0, ""], ["13:00", "Lunch at Reumannplatz", "Halal grills, 2 stops on the U1", 0, ""], ["15:00", "Prater and the giant Ferris wheel at sunset", "", 0, ""], ["20:00", "Dinner and pack", "", 0, ""]], "note": "Public holiday: shops closed.", "wear": "Cold and windy at the Prater: full winter set, extra layer for the Ferris wheel at sunset."}, {"d": 27, "w": "Sun", "cc": "AT", "title": "Vienna to Salzburg", "travel": "Train day", "pass": true, "sleep": "master Mirabell, Rainerstrasse 7, Salzburg", "items": [["08:30", "Check out. Activate Interrail day 27 Dec", "", 1, ""], ["09:28", "Railjet RJX 562 to Salzburg", "Coach 33, seats 25, 26, 27. PDF on phone is fine", 1, "rj27"], ["11:53", "Arrive Salzburg Hbf, walk 650 m", "Check-in from 15:00", 1, ""], ["12:30", "Lunch", "Way to India, Rainerstrasse 24 (halal)", 0, ""], ["13:30", "Mirabell Gardens and Getreidegasse", "", 0, ""], ["15:00", "Hohensalzburg Fortress", "", 0, ""], ["16:30", "Christmas market at Domplatz", "Open until 20:30", 0, ""]], "wear": "Travel morning, then a windy fortress and evening market: layers, warm coat, gloves."}, {"d": 28, "w": "Mon", "cc": "AT", "title": "Hallstatt day trip", "sleep": "master Mirabell, Salzburg", "items": [["08:15", "Bus 150 from Mirabellplatz", "Ask the driver for a ticket to Hallstatt (bus + train)", 0, ""], ["09:45", "Bad Ischl: train to Hallstatt", "", 0, ""], ["10:30", "Ferry Stefanie across the lake", "About EUR 3 each way, cash", 0, ""], ["10:45", "Hallstatt village and viewpoint", "Skywalk optional, check it is open first", 0, ""], ["14:45", "Head back before dark", "", 0, ""], ["21:00", "Pack", "Early train tomorrow", 0, ""]], "note": "Pack lunch: almost no halal food in Hallstatt.", "wear": "Hallstatt paths can be icy or snowy: waterproof boots with grip, thermal layers, gloves, beanie."}, {"d": 29, "w": "Tue", "cc": "AT", "to": "SG", "title": "Salzburg to Vienna, fly home", "travel": "Train and flight day", "sleep": "On the plane", "items": [["07:30", "Check out", "", 1, ""], ["08:07", "Railjet RJX 263 to Vienna", "Coach 23, seats 24, 25, 26. Own ticket, not a pass day", 1, "rj29"], ["10:32", "Arrive Wien Hbf, bags in lockers", "", 1, ""], ["11:00", "Belvedere gardens and last halal lunch", "", 0, ""], ["15:30", "Railjet to Vienna Airport", "15 min, about EUR 5.50 each", 0, ""], ["16:00", "At the airport", "Tax-free stamps first, then bag drop", 1, ""], ["19:35", "Turkish TK1888 to Istanbul", "Re-check the time in Trip.com (flight change notice)", 1, "app:Trip.com"]], "wear": "Train, then flights home: comfy layers. Pack a T-shirt in hand luggage to change into before landing in hot Singapore."}, {"d": 30, "w": "Wed", "cc": "SG", "title": "Home", "travel": "Flight day", "sleep": "Home", "items": [["01:50", "Turkish TK054 Istanbul to Singapore", "", 1, ""], ["17:40", "Land Changi T1", "Alhamdulillah", 1, ""]], "wear": "Landing in Singapore at about 30 C: change into light clothes before landing."}], "packing": [["Documents and money", ["Passports (3+ months valid after 29 Dec) and photocopies kept separately", "Interrail passes in Rail Planner on every phone", "24 Dec train reservation printed on A4, plus a spare copy", "Travel insurance details", "Bank cards (a no-fee travel card) and some GBP, EUR and CHF cash"]], ["Clothes per person (pack for about 7 days and do laundry once or twice)", ["Warm waterproof winter coat with a hood", "Light down jacket or fleece to layer underneath", "3 thermal tops and 3 thermal leggings", "5 long-sleeve tops and 2 sweaters", "3 trousers (one water-resistant)", "7 sets of underwear, 3 pairs of wool socks plus normal socks", "Waterproof boots with good grip, and comfy walking shoes", "Gloves that work with phones, beanie or ear warmers, warm scarf or hijab layers", "Sleepwear, slippers for the apartments, prayer clothes"]], ["Toiletries and health", ["Own medicines (in hand luggage) and a small first-aid kit", "Lip balm, hand cream, moisturiser (cold dry air)", "Sunscreen and sunglasses for the snow", "Travel bidet bottle or wet wipes (most toilets have no water spray)", "Hand sanitiser, tissues, hand warmer packs"]], ["Electronics", ["Phones and chargers", "Universal travel adapter for each person (UK uses the Singapore plug, Europe and Switzerland do not)", "Power banks (in hand luggage only)", "eSIMs installed before flying", "Earphones"]], ["Bags and extras", ["Name labels on every bag (required on the TGV Lyria)", "Small zipped cross-body bag for the day", "Foldable shopping bag for the outlet day", "Light prayer mat", "Reusable water bottle (tap water is safe in all 4 countries)", "Halal snacks for train days, Disneyland and Hallstatt"]], ["Hand luggage for the flights", ["Passports, phones, power banks, medicines", "Warm coat, scarf and gloves for landing in London", "A change of clothes in case a bag is late", "Liquids in 100 ml bottles in a clear bag"]]], "packtips": ["Bags must be carried up and down train stairs, so medium suitcases are easier than very large ones.", "Leave space for shopping from London and the Paris outlet.", "Laundry: Adagio London has a laundry room. Ask at each apartment hotel."]};
+const GUIDE={pdf:"https://drive.google.com/file/d/1AWOUOBayJiISrmGf7QPQL6-WMsNCUcpA/view",docx:"https://drive.google.com/file/d/1-COjFgPnIf3eyidB_F_jyJyXZl49rkbo/view"};
+const I={train:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5A3.5 3.5 0 0 0 7.5 19L6 20.5v.5h2.2l2-2h3.6l2 2H18v-.5L16.5 19a3.5 3.5 0 0 0 3.5-3.5V6c0-3.5-4-4-8-4zM7.5 17a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>',
+plane:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+pass:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H4a2 2 0 0 0-2 2v3a2 2 0 0 1 0 4v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 0 1 0-4V8a2 2 0 0 0-2-2zm-7 10.5h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>',
+doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"/></svg>'};
+const C=DATA.countries,L=DATA.links,D=DATA.days;
+const stops=[["London","UK","14 to 18"],["Paris","FR","18 to 22"],["Interlaken","CH","22 to 24"],["Vienna","AT","24 to 27"],["Salzburg","AT","27 to 29"]];
+const stopOf=d=>d<18?0:d<22?1:d<24?2:d<27?3:d<29?4:d===29?3:-1;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const icon=d=>/flight/i.test(d.travel||"")&&!/train/i.test(d.travel)?I.plane:I.train;
+$("lgTravel").innerHTML=`<span style="display:inline-flex;gap:4px;vertical-align:middle;fill:var(--grey)">${I.train.replace('<svg','<svg width="16" height="16"')}</span> travel day`;
+$("links").innerHTML=[["All tickets (Google Drive)",L.tickets,"7 PDFs"],["Guide to share (PDF)",GUIDE.pdf,"17 pages"],["Guide to edit (Word)",GUIDE.docx,"Google Drive"],["Trip folder",L.trip,"Everything"]].map(([t,u,s])=>`<a href="${u}">${t}<span>${s}</span></a>`).join("");
+const now=new Date();
+const todayD=(now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()>=14&&now.getDate()<=30)?now.getDate():null;
+let cur=0;
+$("days").innerHTML=D.map((x,i)=>`<button type="button" id="day-${x.d}" data-i="${i}" style="--cc:${C[x.cc].color}" class="${x.d===todayD?"today":""}" aria-pressed="false" aria-label="${x.w} ${x.d} December${x.travel?", travel day":""}"><small>${x.w}</small><strong>${x.d}</strong>${x.travel?icon(x):'<span style="display:block;height:19px"></span>'}</button>`).join("");
+function tickets(k){
+  if(!k)return"";
+  if(k==="disney")return`<div class="tk">${[["Umi",L.dl_umi],["Luthfiyah",L.dl_luth],["'Afif",L.dl_afif]].map(([n,u])=>`<a class="btn" href="${u}">${I.doc}${esc(n)}'s ticket</a>`).join("")}</div>`;
+  if(k.startsWith("app:"))return`<div class="tk"><span class="app">Ticket in the ${esc(k.slice(4))} app</span></div>`;
+  return`<div class="tk"><a class="btn" href="${L[k]}">${I.doc}Show ticket</a></div>`;
+}
+function show(i,scroll){
+  cur=Math.max(0,Math.min(D.length-1,i));
+  const x=D[cur],c=C[x.cc];
+  $("card").style.setProperty("--cc",c.color);
+  for(const b of $("days").children)b.setAttribute("aria-pressed",String(+b.dataset.i===cur));
+  $("dcn").textContent=c.name+(x.to?" to "+C[x.to].name:"")+(x.d===todayD?" · Today":"");
+  $("dtitle").textContent=`${x.w} ${x.d} Dec: ${x.title}`;
+  const tags=[];
+  if(x.travel)tags.push(`<span class="tag">${icon(x)}Travel day: ${esc(x.travel.toLowerCase())}</span>`);
+  if(x.pass)tags.push(`<span class="tag">${I.pass}Interrail day</span>`);
+  if(!x.travel)tags.push(`<span class="tag">Sightseeing day</span>`);
+  $("dtags").innerHTML=tags.join("");
+  $("dsleep").innerHTML=`<p style="margin:0"><b>Tonight:</b> ${esc(x.sleep)}</p><p><b>Wear today:</b> ${esc(x.wear||"")}</p>`;
+  $("tt").innerHTML=x.items.map(r=>`<li class="${r[3]?"fx":""}"><time>${esc(r[0])}</time><div class="what"><i class="lab ${r[3]?"pfix":"prec"}">${r[3]?"Fixed":"Recommended"}</i>${esc(r[1])}${r[2]?`<small>${esc(r[2])}</small>`:""}${tickets(r[4])}</div></li>`).join("");
+  $("dnote").innerHTML=x.note?`<div class="note">${esc(x.note)}</div>`:"";
+  const s=stopOf(x.d);
+  $("route").innerHTML=stops.map((st,j)=>`<div class="stop ${j===s?"on":""}" style="background:${C[st[1]].color}"><b>${st[0]}</b><span>${st[2]}</span></div>`).join("");
+  $("prev").disabled=cur===0;$("next").disabled=cur===D.length-1;
+  if(scroll){const b=$("day-"+x.d);b&&b.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+  try{history.replaceState(null,"","#dec-"+x.d)}catch(e){}
+}
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(+b.dataset.i,true)});
+$("prev").addEventListener("click",()=>show(cur-1,true));
+$("next").addEventListener("click",()=>show(cur+1,true));
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")show(cur-1,true);if(e.key==="ArrowRight")show(cur+1,true)});
+function fromHash(){const m=/^#dec-(\d+)$/.exec(location.hash);if(m){const i=D.findIndex(x=>x.d===+m[1]);if(i>=0)return i}return null}
+window.addEventListener("hashchange",()=>{const i=fromHash();if(i!==null&&i!==cur)show(i,true)});
+let ticks={};try{ticks=JSON.parse(localStorage.getItem("packTicks")||"{}")}catch(e){}
+function drawPack(){
+  $("pack").innerHTML=DATA.packing.map(([cat,items],ci)=>{const done=items.filter((_,ii)=>ticks[ci+"-"+ii]).length;return`<details${ci===0?" open":""}><summary>${esc(cat)}<span>${done}/${items.length}</span></summary>${items.map((t,ii)=>`<label><input type="checkbox" data-k="${ci}-${ii}"${ticks[ci+"-"+ii]?" checked":""}><span>${esc(t)}</span></label>`).join("")}</details>`}).join("");
+}
+drawPack();
+$("ptips").innerHTML=DATA.packtips.map(t=>`<li>${esc(t)}</li>`).join("");
+$("pack").addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;ticks[k]=e.target.checked;try{localStorage.setItem("packTicks",JSON.stringify(ticks))}catch(err){}const open=[...$("pack").querySelectorAll("details")].map(d=>d.open);drawPack();[...$("pack").querySelectorAll("details")].forEach((d,i)=>d.open=open[i]);});
+const h=fromHash();
+show(h!==null?h:(todayD?D.findIndex(x=>x.d===todayD):0),true);
+}
+</script>
+</body>
+</html>
